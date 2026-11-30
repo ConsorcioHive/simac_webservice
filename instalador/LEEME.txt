@@ -1,0 +1,76 @@
+SIMAC WEBSERVICE — INSTALACIÓN EN EL SERVIDOR LOCAL DE LA CLÍNICA
+===============================================================
+
+Requisitos
+----------
+- XAMPP con Apache, MySQL/MariaDB y PHP 8.1 o superior.
+- El paquete incluye `vendor/` para funcionar sin internet.
+  (Si se empaquetó sin vendor: ejecutar `composer install` en la carpeta.)
+
+Pasos
+-----
+1) Extraer el ZIP en:
+      C:\xampp\htdocs\simac_webservice
+   (Debe quedar `C:\xampp\htdocs\simac_webservice\index.php`).
+
+2) Copiar:
+      instalador\config.ejemplo.json  ->  instalador\instalacion.json
+   y ajustar:
+      - db.host / db.port / db.name / db.user / db.pass
+      - empresa.company_code   (ej. 1013)
+      - empresa.nombre
+      - empresa.rif
+      - empresa.simac_cloud_url (https://simacweb.app)
+      - empresa.simac_api_token (token de la clínica)
+      - empresa.ruta_control_parametros (carpeta donde el ERP deja los JSON)
+      - admin.login / admin.email / admin.password
+      - tareas.subir_cp_cada_5_min / tareas.traer_lotes_cada_2_min
+
+3) Iniciar Apache y MySQL desde el panel de XAMPP.
+
+4) Ejecutar como Administrador:
+      instalador\instalar.bat
+   (o clic derecho -> Ejecutar como administrador)
+
+   Qué hace:
+   - Escribe config/database.php.
+   - Crea la base de datos (si no existe).
+   - Carga schema.sql + seed.sql.
+   - Aplica database/migrations/*.sql una sola vez (schema_migrations).
+   - Configura la fila única de `empresas` (company_code, nombre, RIF,
+     cloud URL, token y ruta_control_parametros).
+   - Configura el usuario admin (login/email/clave).
+   - Crea storage/ y public/uploads/empresas/<code>/archivos/control_parametros.
+   - Registra las tareas de Windows:
+        SIMAC_ProcesarCP  -> sube cambios del ERP cada 5 minutos
+        SIMAC_TraerLotes  -> baja lotes de egreso cada 2 minutos
+   - Verifica que el webservice responda por HTTP.
+
+5) Abrir:
+      http://localhost/simac_webservice/
+   e iniciar sesión con el admin configurado.
+   Si la clave quedó en CAMBIAR_ESTA_CLAVE, cambiarla de inmediato.
+
+Re-ejecución
+------------
+El instalador es idempotente: se puede volver a correr para actualizar
+configuración (empresa, token, clave admin) y aplicar migraciones nuevas.
+No borra los JSON ni los datos de sincronización.
+
+Logs
+----
+- Subida de control de parámetros: storage\logs\procesar_cp.log
+- Descarga de lotes:               storage\logs\traer_lotes.log
+- Historial local de sync:         http://localhost/simac_webservice/index.php?page=sync_log
+
+Tareas (administrar)
+--------------------
+  schtasks /query /tn "SIMAC_ProcesarCP" /v /fo LIST
+  schtasks /query /tn "SIMAC_TraerLotes" /v /fo LIST
+  schtasks /delete /tn "SIMAC_ProcesarCP" /f
+  schtasks /delete /tn "SIMAC_TraerLotes" /f
+
+Seguridad
+---------
+- El token y la clave de la BD viven solo en el servidor de la clínica.
+- No commitear `instalador/instalacion.json` (contiene credenciales).

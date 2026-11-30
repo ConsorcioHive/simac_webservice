@@ -5,3 +5,6 @@ node_modules/
 storage/sync/*.json
 !storage/sync/.gitkeep
 public/uploads/
+instalador/instalacion.json
+dist/
+storage/maintenance/

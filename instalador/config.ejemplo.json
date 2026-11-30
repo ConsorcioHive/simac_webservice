@@ -1,0 +1,32 @@
+{
+  "destino": "C:\\xampp\\htdocs\\simac_webservice",
+  "url_local": "http://localhost/simac_webservice",
+  "db": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "name": "simacweb_local",
+    "user": "root",
+    "pass": ""
+  },
+  "empresa": {
+    "company_code": "1013",
+    "nombre": "Centro Clínico la Isabelica, C.A.",
+    "rif": "J075081293",
+    "direccion_fiscal": "Centro Clínico La Isabelica, Avenida Este-Oeste 2, Valencia, Carabobo, Venezuela",
+    "telefono": "(+58) 0422-333-8000",
+    "email": "ccitesoreria@gmail.com",
+    "simac_cloud_url": "https://simacweb.app",
+    "simac_api_token": "tok_simac_1013_demo",
+    "ruta_control_parametros": "public/uploads/empresas/1013/archivos/control_parametros",
+    "modulo_control_parametros": "estandar"
+  },
+  "admin": {
+    "login": "admin",
+    "email": "admin@clinica.local",
+    "password": "CAMBIAR_ESTA_CLAVE"
+  },
+  "tareas": {
+    "subir_cp_cada_5_min": true,
+    "traer_lotes_cada_2_min": true
+  }
+}
