@@ -62,6 +62,17 @@ switch ($page) {
         $controller->logout();
         break;
 
+    case 'empresa_seleccionar':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $idSel = (int)($_POST['empresa_activa_id'] ?? 0);
+            if ($idSel > 0 && (new \App\Models\Empresa())->obtenerPorId($idSel)) {
+                $_SESSION['empresa_activa_id'] = $idSel;
+                $_SESSION['flash_info'] = 'Empresa activa cambiada.';
+            }
+        }
+        header('Location: ' . BASE_URL . 'index.php?page=dashboard');
+        exit;
+
     case 'dashboard':
         $controller = new DashboardController();
         $controller->index();

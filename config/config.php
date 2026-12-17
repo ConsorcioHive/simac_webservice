@@ -21,6 +21,12 @@ define('BASE_URL', $scriptDir . '/');
 
 define('APP_NAME', 'SIMAC Webservice');
 
+// Selector de empresa activa: solo en desarrollo (localhost). La instalación
+// del cliente sigue siendo single-tenant y no muestra este control.
+$hostActual = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+define('WS_SELECTOR_EMPRESA', strpos($hostActual, 'localhost') !== false
+    || strpos($hostActual, '127.0.0.1') !== false);
+
 // ── Destino en la nube (SIMAC) ──────────────────────────────────────────────
 // URL base de la API de SIMAC. Se configura por instalación de clínica.
 // El token de nube se lee de empresas.simac_api_token (por company_code);

@@ -400,7 +400,7 @@ class ApiController
     {
         $codigoEmpresa = $this->companyCode();
         try {
-            $e = $this->empresa->obtenerUnica();
+            $e = $this->empresa->obtenerActiva();
             $client = new \App\Services\SimacCloudClient(
                 $e['simac_cloud_url'] ?? null,
                 $e['simac_api_token'] ?? null

@@ -5,6 +5,7 @@
 namespace App\Models;
 
 use App\Core\Database;
+use App\Helpers\Session;
 
 class Empresa
 {
@@ -22,6 +23,42 @@ class Empresa
         $pdo = Database::getConnection();
         $sql = "SELECT * FROM empresas ORDER BY id LIMIT 1";
         $stmt = $pdo->query($sql);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    // En desarrollo (múltiples empresas en la misma BD local) respeta la
+    // empresa elegida en el selector; si no hay una válida, cae a la única.
+    public function obtenerActiva()
+    {
+        $id = (int)(Session::get('empresa_activa_id') ?? 0);
+        if ($id > 0) {
+            $fila = $this->obtenerPorId($id);
+            if ($fila) return $fila;
+        }
+        // En CLI no hay sesión: se puede forzar con --empresa=1059 o con la
+        // variable de entorno WS_EMPRESA_CODIGO.
+        $codigo = trim((string)(getenv('WS_EMPRESA_CODIGO') ?: ''));
+        if ($codigo === '' && PHP_SAPI === 'cli' && !empty($_SERVER['argv'])) {
+            foreach (array_slice($_SERVER['argv'], 1) as $arg) {
+                if (preg_match('/^--empresa=(.+)$/', (string)$arg, $m)) {
+                    $codigo = trim($m[1]);
+                    break;
+                }
+            }
+        }
+        if ($codigo !== '') {
+            $fila = $this->obtenerPorCodigo($codigo);
+            if ($fila) return $fila;
+        }
+        return $this->obtenerUnica();
+    }
+
+    public function obtenerPorCodigo(string $codigo)
+    {
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare('SELECT * FROM empresas WHERE company_code = :c LIMIT 1');
+        $stmt->execute([':c' => trim($codigo)]);
         $row = $stmt->fetch();
         return $row ?: null;
     }

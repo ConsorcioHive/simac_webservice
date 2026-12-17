@@ -16,7 +16,7 @@ class EmpresaController
         }
 
         $empresaModel = new Empresa();
-        $empresa = $empresaModel->obtenerUnica();
+        $empresa = $empresaModel->obtenerActiva();
         if (!$empresa) {
             $_SESSION['flash_danger'] = 'No hay empresa configurada.';
             header('Location: index.php?page=dashboard');
@@ -83,7 +83,7 @@ class EmpresaController
         $pdo   = \App\Core\Database::getConnection();
 
         // En single-tenant siempre editamos la única empresa existente.
-        $empresa = $model->obtenerUnica();
+        $empresa = $model->obtenerActiva();
         if (!$empresa) {
             $_SESSION['flash_danger'] = 'No hay empresa configurada.';
             header('Location: index.php?page=dashboard');

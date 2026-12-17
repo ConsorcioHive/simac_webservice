@@ -48,6 +48,26 @@ switch ($usuarioRol) {
             <svg><use href="<?= BASE_URL ?>assets/svg/icon-sprite.svg#moon"></use></svg>
           </div>
         </li>
+        <?php if (defined('WS_SELECTOR_EMPRESA') && WS_SELECTOR_EMPRESA): ?>
+        <?php $empresasSelector = (new \App\Models\Empresa())->obtenerTodas(); ?>
+        <li class="me-2">
+          <form method="post" action="<?= BASE_URL ?>index.php?page=empresa_seleccionar"
+                class="d-flex align-items-center gap-1 mb-0">
+            <label class="small mb-0 text-muted" for="empresaActivaSel">Empresa:</label>
+            <select id="empresaActivaSel" name="empresa_activa_id"
+                    class="form-select form-select-sm" style="width:auto;"
+                    onchange="this.form.submit()">
+              <?php foreach ($empresasSelector as $es): ?>
+                <option value="<?= (int)$es['id'] ?>"
+                        <?= ((int)($empresaActiva['id'] ?? 0) === (int)$es['id']) ? 'selected' : '' ?>>
+                  <?= htmlspecialchars($es['company_code'] . ' · ' . $es['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+            <noscript><button type="submit" class="btn btn-sm btn-primary">Ir</button></noscript>
+          </form>
+        </li>
+        <?php endif; ?>
         <li class="profile-nav onhover-dropdown pe-0 py-0">
           <div class="media profile-media">
             <?php if ($usuarioFoto): ?>

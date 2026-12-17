@@ -5,7 +5,7 @@ require BASE_PATH . '/partial/header.php';
 require BASE_PATH . '/partial/loader.php';
 
 $empresaModel = new \App\Models\Empresa();
-$empresaActiva = $empresaModel->obtenerUnica();
+$empresaActiva = $empresaModel->obtenerActiva();
 
 $GLOBALS['_sidebar_current'] = $GLOBALS['_sidebar_current'] ?? 'dashboard';
 

@@ -130,7 +130,7 @@ class UsuarioController
         }
 
         $empresaModel = new \App\Models\Empresa();
-        $empresa = $empresaModel->obtenerUnica();
+        $empresa = $empresaModel->obtenerActiva();
         $companyCode = $empresa['company_code'] ?? 'TEMP';
 
         $uploadDir = BASE_PATH . '/public/uploads/usuarios/' . $companyCode . '/';

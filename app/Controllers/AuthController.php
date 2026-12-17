@@ -15,7 +15,7 @@ class AuthController
             exit;
         }
         $empresaModel = new Empresa();
-        $empresa = $empresaModel->obtenerUnica();
+        $empresa = $empresaModel->obtenerActiva();
         $error = $_GET['error'] ?? null;
         require APP_PATH . '/views/login.php';
     }
@@ -45,7 +45,9 @@ class AuthController
         }
 
         $empresaModel = new Empresa();
-        $empresa      = $empresaModel->obtenerUnica();
+        // Cada usuario pertenece a su empresa: al entrar, esa queda activa.
+        $empresa      = $empresaModel->obtenerPorId((int)($usuario['empresa_id'] ?? 0))
+            ?: $empresaModel->obtenerActiva();
 
         Session::login($usuario, $empresa ?: ['id' => $usuario['empresa_id']]);
 

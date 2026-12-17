@@ -20,7 +20,7 @@ class DashboardController
         $usuarioModel = new Usuario();
         $syncLog      = new SyncLog();
 
-        $empresa   = $empresaModel->obtenerUnica();
+        $empresa   = $empresaModel->obtenerActiva();
         $usuarios  = $usuarioModel->listarPorEmpresa($empresa['id'] ?? 0);
         $logs      = $syncLog->ultimos(10);
         $ultimoSync = $logs[0]['creado_en'] ?? null;

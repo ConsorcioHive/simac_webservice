@@ -13,7 +13,7 @@ class LoteNotify
      */
     public static function loteNuevoDisponible(string $codigo, array $opts = []): bool
     {
-        $empresa = (new Empresa())->obtenerUnica();
+        $empresa = (new Empresa())->obtenerActiva();
         $email = trim((string)($empresa['email'] ?? ''));
         if ($email === '') {
             return false;

@@ -20,7 +20,7 @@ class AlmacenesController
         $this->empresa = new Empresa();
         $this->syncLog = new SyncLog();
 
-        $e = $this->empresa->obtenerUnica();
+        $e = $this->empresa->obtenerActiva();
         $this->client = new SimacCloudClient(
             $e['simac_cloud_url'] ?? null,
             $e['simac_api_token'] ?? null
@@ -34,7 +34,7 @@ class AlmacenesController
         }
 
         $msg = $_GET['m'] ?? null;
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $carpeta = $this->carpetaControlParametros($empresa);
         $almacenesActuales = $this->leerAlmacenesActuales($carpeta);
 
@@ -45,7 +45,7 @@ class AlmacenesController
 
     public function colocarJson(): array
     {
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $carpeta = $this->carpetaControlParametros($empresa);
         if (!is_dir($carpeta)) {
             @mkdir($carpeta, 0755, true);
@@ -77,7 +77,7 @@ class AlmacenesController
 
     private function subirAlmacenes(string $carpeta): array
     {
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $companyCode = trim((string)($empresa['company_code'] ?? ''));
 
         $archivo = $carpeta . 'almacenes.json';

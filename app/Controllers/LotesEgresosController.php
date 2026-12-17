@@ -27,7 +27,7 @@ class LotesEgresosController
         $this->empresa = new Empresa();
         $this->syncLog = new SyncLog();
 
-        $e = $this->empresa->obtenerUnica();
+        $e = $this->empresa->obtenerActiva();
         $this->client = new SimacCloudClient(
             $e['simac_cloud_url'] ?? null,
             $e['simac_api_token'] ?? null
@@ -220,11 +220,11 @@ class LotesEgresosController
             'meta'   => $meta,
             'ruta_local'  => $realBase . DIRECTORY_SEPARATOR,
             'ruta_relativa' => 'public/uploads/empresas/'
-                . ($this->empresa->obtenerUnica()['company_code'] ?? '')
+                . ($this->empresa->obtenerActiva()['company_code'] ?? '')
                 . '/archivos/lotes_egresos/' . $codigo . '/',
             // URL base para abrir archivos (ruta web relativa al webservice)
             'url_base' => BASE_URL . 'public/uploads/empresas/'
-                . ($this->empresa->obtenerUnica()['company_code'] ?? '')
+                . ($this->empresa->obtenerActiva()['company_code'] ?? '')
                 . '/archivos/lotes_egresos/' . rawurlencode($codigo) . '/',
         ], JSON_UNESCAPED_UNICODE);
     }
@@ -412,7 +412,7 @@ class LotesEgresosController
 
         // 3) datos.local.json: rutas locales y documentos. NO se mete en datos.json
         //    (que debe conservar su hash).
-        $companyCode = trim((string)($this->empresa->obtenerUnica()['company_code'] ?? ''));
+        $companyCode = trim((string)($this->empresa->obtenerActiva()['company_code'] ?? ''));
         foreach ($admisiones as $adm) {
             $admId = (int)($adm['id'] ?? 0);
             if ($admId <= 0) {
@@ -469,7 +469,7 @@ class LotesEgresosController
         // Marcar en lotes_locales como disponible para que el ERP externo lo consuma.
         try {
             $api = new ApiController();
-            $companyCode = trim((string)($this->empresa->obtenerUnica()['company_code'] ?? ''));
+            $companyCode = trim((string)($this->empresa->obtenerActiva()['company_code'] ?? ''));
             $man = is_array($manifiesto) ? $manifiesto : [];
             $api->marcarDisponible($companyCode, $codigo, [
                 'ruta_local' => rtrim($dirLote, '/\\') . DIRECTORY_SEPARATOR,
@@ -525,7 +525,7 @@ class LotesEgresosController
         $out = ['disponibles' => 0, 'pendientes_nube' => null];
         try {
             $pdo = Database::getConnection();
-            $e = (new Empresa())->obtenerUnica();
+            $e = (new Empresa())->obtenerActiva();
             $code = trim((string)($e['company_code'] ?? ''));
             if ($code !== '') {
                 $stmt = $pdo->prepare(
@@ -675,7 +675,7 @@ class LotesEgresosController
 
     private function carpetaLotes(): string
     {
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $companyCode = trim((string)($empresa['company_code'] ?? ''));
         $base = BASE_PATH . '/public/uploads/empresas/'
             . ($companyCode !== '' ? $companyCode : 'empresa')
@@ -690,7 +690,7 @@ class LotesEgresosController
     private function estadoLote(string $codigo): string
     {
         try {
-            $companyCode = trim((string)($this->empresa->obtenerUnica()['company_code'] ?? ''));
+            $companyCode = trim((string)($this->empresa->obtenerActiva()['company_code'] ?? ''));
             $stmt = $this->pdo->prepare(
                 'SELECT estado FROM lotes_locales WHERE company_code = :c AND codigo = :k LIMIT 1'
             );
@@ -706,7 +706,7 @@ class LotesEgresosController
     private function infoLote(string $codigo): array
     {
         try {
-            $companyCode = trim((string)($this->empresa->obtenerUnica()['company_code'] ?? ''));
+            $companyCode = trim((string)($this->empresa->obtenerActiva()['company_code'] ?? ''));
             $stmt = $this->pdo->prepare(
                 'SELECT estado_nube, formato, procesado_nube_en
                  FROM lotes_locales WHERE company_code = :c AND codigo = :k LIMIT 1'

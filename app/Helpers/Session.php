@@ -21,6 +21,7 @@ class Session
         $_SESSION['empresa_id']      = $empresa['id'];
         $_SESSION['empresa_nombre']  = $empresa['nombre'] ?? $empresa['nombre_comercial'] ?? $empresa['razon_social'] ?? '';
         $_SESSION['empresa_codigo']  = $empresa['company_code'] ?? $empresa['codigo_clinica'] ?? null;
+        $_SESSION['empresa_activa_id'] = (int)($empresa['id'] ?? 0);
     }
 
     public static function isLoggedIn()

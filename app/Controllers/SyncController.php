@@ -29,7 +29,7 @@ class SyncController
 
         // Cliente de nube usando los parámetros configurados por clínica
         // (pestaña Administración). Si están vacíos, usa los valores globales.
-        $e = $this->empresa->obtenerUnica();
+        $e = $this->empresa->obtenerActiva();
         $this->client = new SimacCloudClient(
             $e['simac_cloud_url'] ?? null,
             $e['simac_api_token'] ?? null
@@ -39,7 +39,7 @@ class SyncController
     // Sube un paquete JSON de la clínica a SIMAC cloud.
     public function subir()
     {
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $usuarios = $this->usuario->listarPorEmpresa($empresa['id'] ?? 0);
 
         $payload = [
@@ -70,7 +70,7 @@ class SyncController
     // último hash subido con éxito (detecta archivos nuevos del sistema externo).
     public function subirArchivos($soloSiCambio = false)
     {
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $empresaId = (int)($empresa['id'] ?? 0);
         $companyCode = trim((string)($empresa['company_code'] ?? ''));
 
@@ -176,7 +176,7 @@ class SyncController
     // depositando los archivos en la misma carpeta.
     public function colocarJson(): array
     {
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $carpeta = $this->carpetaControlParametros($empresa);
         if (!is_dir($carpeta)) {
             @mkdir($carpeta, 0755, true);
@@ -270,7 +270,7 @@ class SyncController
     // respuesta_<token>.json más reciente.
     public function leerRespuesta()
     {
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $carpeta = $this->carpetaControlParametros($empresa);
 
         if ($this->client->stub()) {
@@ -431,7 +431,7 @@ class SyncController
         list($logs, $total) = $this->syncLog->paginar($pagina, $porPagina, $q);
         $totalPaginas = max(1, (int)ceil($total / $porPagina));
 
-        $empresa = $this->empresa->obtenerUnica();
+        $empresa = $this->empresa->obtenerActiva();
         $GLOBALS['_page_title']   = 'Sincronización';
         $GLOBALS['_sidebar_current'] = 'sync';
         $GLOBALS['_sync_stub']    = $this->client->stub();
